@@ -8,6 +8,8 @@ import {
   SafeAreaView,
   Dimensions,
   StatusBar,
+  Image,
+  Linking,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -89,11 +91,53 @@ const educationModules = [
   },
 ];
 
+// YouTube video links for learning module
+const youtubeVideos = [
+  {
+    id: 'wJ4XFYzSYB4',
+    title: 'Healthy Cooking Tips',
+    titleHi: 'स्वस्थ खाना पकाने के टिप्स',
+    description: 'Learn essential tips for healthier cooking',
+    descriptionHi: 'स्वस्थ खाना पकाने के लिए आवश्यक टिप्स जानें',
+    duration: '10 min',
+    url: 'https://youtu.be/wJ4XFYzSYB4',
+  },
+  {
+    id: 'bUBP2hqPs2g',
+    title: 'Oil-Free Cooking Methods',
+    titleHi: 'तेल रहित खाना पकाने के तरीके',
+    description: 'Master cooking techniques without excess oil',
+    descriptionHi: 'अतिरिक्त तेल के बिना खाना पकाने की तकनीक सीखें',
+    duration: '12 min',
+    url: 'https://youtu.be/bUBP2hqPs2g',
+  },
+  {
+    id: 'SuL8DBuCwMU',
+    title: 'Understanding Healthy Oils',
+    titleHi: 'स्वस्थ तेलों को समझना',
+    description: 'Which oils are best for your health',
+    descriptionHi: 'आपके स्वास्थ्य के लिए कौन से तेल सर्वोत्तम हैं',
+    duration: '15 min',
+    url: 'https://youtu.be/SuL8DBuCwMU',
+  },
+];
+
 export function EducationHubScreen({ navigation }: EducationHubScreenProps) {
   const [language] = useState('en'); // You can get this from context
 
   const handleModulePress = (module: any) => {
     navigation.navigate('ModuleDetail', { module });
+  };
+
+  const handleVideoPress = async (url: string) => {
+    try {
+      const supported = await Linking.canOpenURL(url);
+      if (supported) {
+        await Linking.openURL(url);
+      }
+    } catch (error) {
+      console.error('Error opening YouTube video:', error);
+    }
   };
 
   // Calculate total stats
@@ -212,6 +256,60 @@ export function EducationHubScreen({ navigation }: EducationHubScreenProps) {
                 </Text>
               </TouchableOpacity>
             </LinearGradient>
+          </View>
+
+          {/* Featured Videos Section */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>
+                {language === 'hi' ? 'शैक्षिक वीडियो' : 'Featured Videos'}
+              </Text>
+              <TouchableOpacity>
+                <Ionicons name="logo-youtube" size={24} color="#FF0000" />
+              </TouchableOpacity>
+            </View>
+            <ScrollView 
+              horizontal 
+              showsHorizontalScrollIndicator={false}
+              style={styles.videosContainer}
+            >
+              {youtubeVideos.map((video) => (
+                <TouchableOpacity
+                  key={video.id}
+                  style={styles.videoCard}
+                  onPress={() => handleVideoPress(video.url)}
+                  activeOpacity={0.8}
+                >
+                  <View style={styles.thumbnailContainer}>
+                    <Image
+                      source={{ uri: `https://img.youtube.com/vi/${video.id}/mqdefault.jpg` }}
+                      style={styles.videoThumbnail}
+                      resizeMode="cover"
+                    />
+                    <View style={styles.playButtonOverlay}>
+                      <View style={styles.playButton}>
+                        <Ionicons name="play" size={24} color="#fff" />
+                      </View>
+                    </View>
+                    <View style={styles.durationBadge}>
+                      <Text style={styles.durationText}>{video.duration}</Text>
+                    </View>
+                  </View>
+                  <View style={styles.videoInfo}>
+                    <Text style={styles.videoTitle} numberOfLines={2}>
+                      {language === 'hi' ? video.titleHi : video.title}
+                    </Text>
+                    <Text style={styles.videoDescription} numberOfLines={1}>
+                      {language === 'hi' ? video.descriptionHi : video.description}
+                    </Text>
+                    <View style={styles.videoMeta}>
+                      <Ionicons name="logo-youtube" size={14} color="#FF0000" />
+                      <Text style={styles.videoMetaText}>YouTube</Text>
+                    </View>
+                  </View>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
           </View>
 
           {/* Modules List */}
@@ -618,5 +716,93 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '500',
     color: '#040707',
+  },
+  // YouTube Video Styles
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  videosContainer: {
+    marginHorizontal: -4,
+  },
+  videoCard: {
+    width: 220,
+    marginHorizontal: 4,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+    overflow: 'hidden',
+  },
+  thumbnailContainer: {
+    position: 'relative',
+    width: '100%',
+    height: 124,
+  },
+  videoThumbnail: {
+    width: '100%',
+    height: '100%',
+  },
+  playButtonOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  playButton: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: 'rgba(255, 0, 0, 0.9)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingLeft: 4,
+  },
+  durationBadge: {
+    position: 'absolute',
+    bottom: 8,
+    right: 8,
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  durationText: {
+    fontSize: 11,
+    color: '#fff',
+    fontWeight: '600',
+  },
+  videoInfo: {
+    padding: 12,
+  },
+  videoTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#040707',
+    marginBottom: 4,
+    lineHeight: 18,
+  },
+  videoDescription: {
+    fontSize: 12,
+    color: '#5B5B5B',
+    marginBottom: 8,
+  },
+  videoMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  videoMetaText: {
+    fontSize: 11,
+    color: '#666',
   },
 });

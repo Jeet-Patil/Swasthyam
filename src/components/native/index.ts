@@ -83,6 +83,7 @@ export { GoalSettingsScreen } from './screens/GoalSettingsScreen';
 // Utility/Modal Screens
 // ============================================
 export { SuperNani } from './SuperNani';
+export { SuperNaniChat } from './SuperNaniChat';
 export { HamburgerMenu } from './HamburgerMenu';
 
 // ============================================

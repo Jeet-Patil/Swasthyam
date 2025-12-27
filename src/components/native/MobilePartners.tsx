@@ -339,7 +339,7 @@ export function MobilePartners({ language = 'en' }: MobilePartnersProps) {
               <View style={styles.searchContainer}>
                 <Ionicons name="search" size={20} color="#5B5B5B" style={styles.searchIcon} />
                 <TextInput
-                  placeholder={t.restaurantSearchPlaceholder}
+                  placeholder={t.partners.restaurantSearchPlaceholder}
                   value={restaurantSearch}
                   onChangeText={setRestaurantSearch}
                   style={styles.searchInput}
@@ -759,7 +759,7 @@ export function MobilePartners({ language = 'en' }: MobilePartnersProps) {
             <View style={styles.modalHeaderContent}>
               <View style={styles.modalHeaderLeft}>
                 <Ionicons name="git-compare" size={24} color="#ffffff" />
-                <Text style={styles.modalTitle}>{t.compareProducts}</Text>
+                <Text style={styles.modalTitle}>{t.partners.compareProducts}</Text>
               </View>
               <TouchableOpacity onPress={() => setShowCompareModal(false)} style={styles.closeButton}>
                 <Ionicons name="close" size={28} color="#ffffff" />
@@ -793,7 +793,7 @@ export function MobilePartners({ language = 'en' }: MobilePartnersProps) {
             <View style={styles.comparisonRow}>
               <View style={styles.comparisonLabel}>
                 <Ionicons name="cash-outline" size={18} color="#1b4a5a" />
-                <Text style={styles.labelText}>{t.price}</Text>
+                <Text style={styles.labelText}>{t.partners.price}</Text>
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.productsScroll}>
                 {getComparedProducts().map((product, index) => (
@@ -808,7 +808,7 @@ export function MobilePartners({ language = 'en' }: MobilePartnersProps) {
             <View style={styles.comparisonRow}>
               <View style={styles.comparisonLabel}>
                 <Ionicons name="document-text-outline" size={18} color="#1b4a5a" />
-                <Text style={styles.labelText}>{t.gstRate}</Text>
+                <Text style={styles.labelText}>{t.partners.gstRate}</Text>
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.productsScroll}>
                 {getComparedProducts().map((product, index) => (
@@ -825,7 +825,7 @@ export function MobilePartners({ language = 'en' }: MobilePartnersProps) {
             <View style={styles.comparisonRow}>
               <View style={styles.comparisonLabel}>
                 <Ionicons name="water-outline" size={18} color="#1b4a5a" />
-                <Text style={styles.labelText}>{t.transFat}</Text>
+                <Text style={styles.labelText}>{t.partners.transFat}</Text>
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.productsScroll}>
                 {getComparedProducts().map((product, index) => (
@@ -842,7 +842,7 @@ export function MobilePartners({ language = 'en' }: MobilePartnersProps) {
             <View style={styles.comparisonRow}>
               <View style={styles.comparisonLabel}>
                 <Ionicons name="checkmark-circle-outline" size={18} color="#1b4a5a" />
-                <Text style={styles.labelText}>{t.benefits}</Text>
+                <Text style={styles.labelText}>{t.partners.benefits}</Text>
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.productsScroll}>
                 {getComparedProducts().map((product, index) => (
@@ -878,7 +878,7 @@ export function MobilePartners({ language = 'en' }: MobilePartnersProps) {
             <View style={styles.comparisonRow}>
               <View style={styles.comparisonLabel}>
                 <Ionicons name="location-outline" size={18} color="#1b4a5a" />
-                <Text style={styles.labelText}>{t.availability}</Text>
+                <Text style={styles.labelText}>{t.partners.availability}</Text>
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.productsScroll}>
                 {getComparedProducts().map((product, index) => (
@@ -893,7 +893,7 @@ export function MobilePartners({ language = 'en' }: MobilePartnersProps) {
             <View style={styles.comparisonRow}>
               <View style={styles.comparisonLabel}>
                 <Ionicons name="star-outline" size={18} color="#1b4a5a" />
-                <Text style={styles.labelText}>{t.rewardPoints}</Text>
+                <Text style={styles.labelText}>{t.partners.rewardPoints}</Text>
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.productsScroll}>
                 {getComparedProducts().map((product, index) => (
@@ -911,10 +911,10 @@ export function MobilePartners({ language = 'en' }: MobilePartnersProps) {
           {/* Modal Footer */}
           <View style={styles.modalFooter}>
             <TouchableOpacity style={styles.clearButton} onPress={clearComparison}>
-              <Text style={styles.clearButtonText}>{t.clearAll}</Text>
+              <Text style={styles.clearButtonText}>{t.partners.clearAll}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.doneButton} onPress={() => setShowCompareModal(false)}>
-              <Text style={styles.doneButtonText}>{t.closeComparison}</Text>
+              <Text style={styles.doneButtonText}>{t.partners.closeComparison}</Text>
             </TouchableOpacity>
           </View>
         </View>

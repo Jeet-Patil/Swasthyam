@@ -5,14 +5,18 @@ import {
   TextInput,
   TouchableOpacity,
   ScrollView,
-  Modal,
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+
+// OpenRouter API Configuration
+const OPENROUTER_API_KEY = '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';
+const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
 interface SuperNaniProps {
   isOpen: boolean;
@@ -40,18 +44,152 @@ const suggestedPrompts = [
 ];
 
 export function SuperNani({ isOpen, onClose, language = 'en' }: SuperNaniProps) {
-  const [currentScreen, setCurrentScreen] = useState<'onboarding' | 'home' | 'chat'>('onboarding');
+  const [currentScreen, setCurrentScreen] = useState<'onboarding' | 'home' | 'chat'>('chat');
   const [messages, setMessages] = useState<Message[]>([
     { 
       id: 1, 
-      text: "Namaste! I'm Super Nani, your trusted companion for healthy cooking. How can I help you today?", 
+      text: "Namaste! I'm Super Nani, your trusted companion for healthy cooking and oil management. I can help you with:\n\n• Oil usage tips & healthy cooking\n• Low-oil recipes\n• Nutrition advice\n• Eating habits guidance\n\nHow can I help you today?", 
       sender: 'nani', 
       timestamp: new Date() 
     }
   ]);
   const [inputMessage, setInputMessage] = useState('');
-  const [hasSeenOnboarding, setHasSeenOnboarding] = useState(false);
+  const [hasSeenOnboarding, setHasSeenOnboarding] = useState(true); // Skip onboarding for now
+  const [isLoading, setIsLoading] = useState(false);
+  const [conversationHistory, setConversationHistory] = useState<Array<{role: string; content: string}>>([]);
   const scrollViewRef = useRef<ScrollView>(null);
+
+  // Keywords for topic filtering
+  const oilFoodKeywords = [
+    // Oil related
+    'oil', 'oils', 'तेल', 'तेला', 'तेलात', 'ତେଲ', 'cooking oil', 'vegetable oil', 'sunflower', 'mustard oil',
+    'olive oil', 'coconut oil', 'ghee', 'butter', 'fat', 'fats', 'fatty', 'saturated', 'trans fat',
+    'cholesterol', 'frying', 'deep fry', 'shallow fry', 'sauté', 'sautee',
+    // Food related  
+    'food', 'foods', 'खाना', 'भोजन', 'ଖାଦ୍ୟ', 'recipe', 'recipes', 'cook', 'cooking', 'dish', 'dishes',
+    'meal', 'meals', 'breakfast', 'lunch', 'dinner', 'snack', 'snacks',
+    'vegetable', 'vegetables', 'fruit', 'fruits', 'protein', 'carbs', 'nutrition', 'nutritious',
+    'healthy', 'health', 'diet', 'dietary', 'calorie', 'calories',
+    // Indian food
+    'dal', 'daal', 'curry', 'sabzi', 'roti', 'chapati', 'paratha', 'samosa', 'pakora', 'pakoda',
+    'biryani', 'pulao', 'khichdi', 'tadka', 'tempering', 'masala',
+    // Eating habits
+    'eating', 'eat', 'eating habits', 'portion', 'portions', 'consumption', 'consume',
+    'intake', 'daily', 'weekly', 'reduce', 'reduction', 'less', 'low', 'lower',
+    // Cooking methods
+    'air fryer', 'bake', 'baking', 'grill', 'grilling', 'steam', 'steaming', 'roast', 'roasting',
+    'boil', 'boiling', 'stir fry',
+    // Health
+    'heart', 'cardiac', 'diabetes', 'weight', 'obesity', 'cholesterol', 'blood pressure',
+    // Greetings and general queries about the bot
+    'hello', 'hi', 'namaste', 'help', 'what can you do', 'who are you', 'your name',
+    'thanks', 'thank you', 'bye', 'goodbye',
+  ];
+
+  const isTopicAllowed = (message: string): boolean => {
+    const lowerMessage = message.toLowerCase();
+    return oilFoodKeywords.some(keyword => lowerMessage.includes(keyword.toLowerCase()));
+  };
+
+  const getAIResponse = async (userMessage: string): Promise<string> => {
+    console.log('[SuperNani] getAIResponse called with:', userMessage);
+    
+    // Check if topic is allowed
+    if (!isTopicAllowed(userMessage)) {
+      console.log('[SuperNani] Topic not allowed');
+      return "🙏 Namaste! I appreciate your question, but I'm Super Nani - your dedicated companion for oil and food-related guidance only.\n\nI can help you with:\n• Healthy cooking tips & oil usage\n• Low-oil recipes\n• Nutrition advice\n• Eating habits improvement\n• Oil consumption tracking\n\nPlease ask me something about cooking, food, oil, or healthy eating habits!";
+    }
+
+    console.log('[SuperNani] Topic is allowed, proceeding with API call');
+
+    try {
+      const systemPrompt = `You are Super Nani, a warm, caring, and knowledgeable AI grandmother figure who is an expert in:
+- Healthy cooking and oil management
+- Indian cooking traditions and recipes
+- Nutrition and healthy eating habits
+- Oil consumption guidance and reduction tips
+- Heart-healthy cooking practices
+
+Your personality:
+- Speak warmly like a loving grandmother (Nani)
+- Use simple, easy-to-understand language
+- Occasionally use Hindi/Indian terms with explanations
+- Give practical, actionable advice
+- Be encouraging and supportive
+- Keep responses concise but helpful (2-3 short paragraphs max)
+- Use bullet points for tips and lists
+- Add relevant emojis sparingly for warmth
+
+IMPORTANT: You ONLY discuss topics related to:
+- Oil, fats, and cooking oils
+- Food, recipes, and cooking methods
+- Nutrition and healthy eating
+- Eating habits and dietary guidance
+
+If asked about unrelated topics, politely redirect to your expertise areas.`;
+
+      const newHistory = [
+        ...conversationHistory,
+        { role: 'user', content: userMessage }
+      ];
+
+      // Gemini models via OpenRouter need the system prompt as a user message or the first message
+      const messagesForAPI = [
+        { role: 'user', content: systemPrompt + "\n\nPlease acknowledge and respond in character." },
+        { role: 'assistant', content: "Namaste, beta! I'm Super Nani, ready to help you with healthy cooking and oil management. Ask me anything about cooking, recipes, or nutrition! 🙏" },
+        ...newHistory.slice(-10).map((msg: {role: string; content: string}) => ({
+          role: msg.role === 'user' ? 'user' : 'assistant',
+          content: msg.content
+        })),
+      ];
+
+      console.log('[SuperNani] Sending request to OpenRouter...');
+      
+      const response = await fetch(OPENROUTER_API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+          'HTTP-Referer': 'https://swasthtel.app',
+          'X-Title': 'SwasthTel Super Nani',
+        },
+        body: JSON.stringify({
+          model: 'google/gemini-2.0-flash-001',
+          messages: messagesForAPI,
+          max_tokens: 500,
+          temperature: 0.7,
+        }),
+      });
+
+      console.log('[SuperNani] Response status:', response.status);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('[SuperNani] API error response:', errorText);
+        throw new Error(`API error ${response.status}: ${errorText}`);
+      }
+
+      const data = await response.json();
+      console.log('[SuperNani] Response data:', JSON.stringify(data, null, 2));
+      
+      const aiResponse = data.choices?.[0]?.message?.content;
+
+      if (!aiResponse) {
+        throw new Error('No response from AI');
+      }
+
+      // Update conversation history
+      setConversationHistory([
+        ...newHistory,
+        { role: 'assistant', content: aiResponse }
+      ]);
+
+      return aiResponse;
+    } catch (error: any) {
+      console.error('[SuperNani] AI error:', error);
+      return "I'm having a little trouble right now, beta. Please try again in a moment. 🙏";
+    }
+  };
 
   useEffect(() => {
     if (isOpen && !hasSeenOnboarding) {
@@ -65,59 +203,73 @@ export function SuperNani({ isOpen, onClose, language = 'en' }: SuperNaniProps) 
     scrollViewRef.current?.scrollToEnd({ animated: true });
   }, [messages]);
 
-  const handleSendMessage = () => {
-    if (!inputMessage.trim()) return;
+  const handleSendMessage = async () => {
+    console.log('[SuperNani] handleSendMessage called');
+    console.log('[SuperNani] inputMessage:', inputMessage);
+    console.log('[SuperNani] isLoading:', isLoading);
+    
+    if (!inputMessage.trim() || isLoading) {
+      console.log('[SuperNani] Exiting early - empty input or loading');
+      return;
+    }
 
+    const userMessageId = Date.now();
     const userMessage: Message = {
-      id: messages.length + 1,
+      id: userMessageId,
       text: inputMessage,
       sender: 'user',
       timestamp: new Date(),
     };
 
-    setMessages([...messages, userMessage]);
+    console.log('[SuperNani] Adding user message:', userMessage.text);
+    setMessages(prev => [...prev, userMessage]);
+    const userInput = inputMessage;
     setInputMessage('');
+    setIsLoading(true);
+    console.log('[SuperNani] Set isLoading to true');
 
-    // Simulate Nani's response
-    setTimeout(() => {
+    try {
+      console.log('[SuperNani] Calling getAIResponse...');
+      const aiResponse = await getAIResponse(userInput);
+      console.log('[SuperNani] Got AI response:', aiResponse?.substring(0, 100));
+      
       const naniResponse: Message = {
-        id: messages.length + 2,
-        text: getNaniResponse(inputMessage),
+        id: Date.now() + 1,
+        text: aiResponse,
         sender: 'nani',
         timestamp: new Date(),
       };
-      setMessages(prev => [...prev, naniResponse]);
-    }, 1000);
+      console.log('[SuperNani] Adding nani response to messages');
+      setMessages(prevMessages => {
+        console.log('[SuperNani] Previous messages count:', prevMessages.length);
+        const newMessages = [...prevMessages, naniResponse];
+        console.log('[SuperNani] New messages count:', newMessages.length);
+        return newMessages;
+      });
+      console.log('[SuperNani] setMessages called for nani response');
+    } catch (error) {
+      console.error('[SuperNani] handleSendMessage error:', error);
+      const errorResponse: Message = {
+        id: Date.now() + 1,
+        text: "I'm having trouble responding right now. Please try again, beta. 🙏",
+        sender: 'nani',
+        timestamp: new Date(),
+      };
+      setMessages(prevMessages => [...prevMessages, errorResponse]);
+    } finally {
+      setIsLoading(false);
+      console.log('[SuperNani] Set isLoading to false');
+    }
   };
 
-  const getNaniResponse = (userInput: string): string => {
-    const input = userInput.toLowerCase();
-    
-    if (input.includes('reduce oil') || input.includes('less oil')) {
-      return "Great question! Here are 3 tips to reduce oil:\n\n1. Use air fryer or grilling instead of deep frying\n2. Use a measuring spoon to control portions\n3. Try water sautéing vegetables\n\nWould you like specific recipes?";
-    }
-    
-    if (input.includes('oil') && input.includes('health')) {
-      return "For heart health, I recommend:\n\n• Olive oil (for salads & low heat)\n• Rice bran oil (for high heat cooking)\n• Mustard oil (in moderation)\n\nAvoid reusing oil and limit saturated fats. Would you like more details?";
-    }
-    
-    if (input.includes('recipe') || input.includes('air fryer')) {
-      return "I have some delicious low-oil recipes for you:\n\n1. Air-Fried Samosa (67% less oil)\n2. Baked Pakora (65% less oil)\n3. Grilled Paneer (70% less oil)\n\nWhich one would you like to try?";
-    }
-    
-    if (input.includes('consumption') || input.includes('report')) {
-      return "Based on your weekly usage:\n\n• Average: 42ml/day\n• Ideal: 35ml/day\n• You're 20% over target\n\nTry using oil spray and measuring spoons to stay on track!";
-    }
-
-    return "That's an interesting question! As your Super Nani, I'm here to help with:\n\n• Oil usage tips\n• Healthy recipes\n• Consumption analysis\n• Product recommendations\n\nHow can I assist you today?";
-  };
+  // Remove the old getNaniResponse function as we're using AI now
 
   const handleOnboardingComplete = () => {
     setHasSeenOnboarding(true);
     setCurrentScreen('home');
   };
 
-  const handleQuickAction = (actionId: string) => {
+  const handleQuickAction = async (actionId: string) => {
     if (actionId === 'tips') {
       setCurrentScreen('chat');
       const tipMessage: Message = {
@@ -127,16 +279,28 @@ export function SuperNani({ isOpen, onClose, language = 'en' }: SuperNaniProps) 
         timestamp: new Date(),
       };
       setMessages(prev => [...prev, tipMessage]);
+      setIsLoading(true);
       
-      setTimeout(() => {
+      try {
+        const aiResponse = await getAIResponse("Show me oil reduction tips");
         const naniResponse: Message = {
           id: messages.length + 2,
-          text: getNaniResponse("reduce oil"),
+          text: aiResponse,
           sender: 'nani',
           timestamp: new Date(),
         };
         setMessages(prev => [...prev, naniResponse]);
-      }, 500);
+      } catch (error) {
+        const errorResponse: Message = {
+          id: messages.length + 2,
+          text: "I'm having trouble responding right now, beta. Please try again. 🙏",
+          sender: 'nani',
+          timestamp: new Date(),
+        };
+        setMessages(prev => [...prev, errorResponse]);
+      } finally {
+        setIsLoading(false);
+      }
     } else {
       setCurrentScreen('chat');
     }
@@ -273,7 +437,11 @@ export function SuperNani({ isOpen, onClose, language = 'en' }: SuperNaniProps) 
     </ScrollView>
   );
 
-  const renderChat = () => (
+  const renderChat = () => {
+    console.log('[SuperNani] renderChat called, messages count:', messages.length);
+    console.log('[SuperNani] Last message:', messages[messages.length - 1]?.text?.substring(0, 50));
+    
+    return (
     <KeyboardAvoidingView 
       style={styles.chatContainer}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -312,6 +480,22 @@ export function SuperNani({ isOpen, onClose, language = 'en' }: SuperNaniProps) 
             </View>
           </View>
         ))}
+        {isLoading && (
+          <View style={[styles.messageBubble, styles.naniMessage]}>
+            <LinearGradient
+              colors={['#1b4a5a', '#0f3a47']}
+              style={styles.naniMessageIcon}
+            >
+              <Ionicons name="restaurant" size={16} color="#fff" />
+            </LinearGradient>
+            <View style={styles.messageContent}>
+              <View style={styles.typingIndicator}>
+                <ActivityIndicator size="small" color="#1b4a5a" />
+                <Text style={styles.typingText}>Super Nani is thinking...</Text>
+              </View>
+            </View>
+          </View>
+        )}
       </ScrollView>
       
       {/* Input Bar */}
@@ -325,11 +509,12 @@ export function SuperNani({ isOpen, onClose, language = 'en' }: SuperNaniProps) 
             placeholderTextColor="#999"
             multiline
             maxLength={500}
+            editable={!isLoading}
           />
           <TouchableOpacity
-            style={[styles.sendButton, !inputMessage.trim() && styles.sendButtonDisabled]}
+            style={[styles.sendButton, (!inputMessage.trim() || isLoading) && styles.sendButtonDisabled]}
             onPress={handleSendMessage}
-            disabled={!inputMessage.trim()}
+            disabled={!inputMessage.trim() || isLoading}
           >
             <Ionicons name="send" size={20} color="#fff" />
           </TouchableOpacity>
@@ -337,44 +522,32 @@ export function SuperNani({ isOpen, onClose, language = 'en' }: SuperNaniProps) 
       </View>
     </KeyboardAvoidingView>
   );
+  };
+
+  // If not open, don't render (for backward compatibility)
+  if (!isOpen) {
+    return null;
+  }
 
   return (
-    <Modal
-      visible={isOpen}
-      animationType="slide"
-      onRequestClose={onClose}
-    >
-      <SafeAreaView style={styles.container}>
-        {/* Header */}
-        <View style={styles.header}>
-          {currentScreen !== 'onboarding' && (
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={() => {
-                if (currentScreen === 'chat') {
-                  setCurrentScreen('home');
-                } else {
-                  onClose();
-                }
-              }}
-            >
-              <Ionicons name="chevron-back" size={24} color="#040707" />
-            </TouchableOpacity>
-          )}
-          <Text style={styles.headerTitle}>
-            {currentScreen === 'onboarding' ? 'Welcome' : 'Super Nani'}
-          </Text>
-          <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-            <Ionicons name="close" size={24} color="#040707" />
-          </TouchableOpacity>
+    <SafeAreaView style={styles.container}>
+      {/* Header */}
+      <View style={styles.header}>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={onClose}
+        >
+          <Ionicons name="chevron-back" size={24} color="#040707" />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Super Nani</Text>
+        <View style={styles.closeButton}>
+          {/* Placeholder for alignment */}
         </View>
-        
-        {/* Content */}
-        {currentScreen === 'onboarding' && renderOnboarding()}
-        {currentScreen === 'home' && renderHome()}
-        {currentScreen === 'chat' && renderChat()}
-      </SafeAreaView>
-    </Modal>
+      </View>
+      
+      {/* Content - Always show chat */}
+      {renderChat()}
+    </SafeAreaView>
   );
 }
 
@@ -728,5 +901,16 @@ const styles = StyleSheet.create({
   },
   sendButtonDisabled: {
     opacity: 0.5,
+  },
+  typingIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 4,
+  },
+  typingText: {
+    marginLeft: 8,
+    fontSize: 14,
+    color: '#666',
+    fontStyle: 'italic',
   },
 });

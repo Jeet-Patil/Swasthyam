@@ -757,7 +757,10 @@ export function MobileHome({ language = 'en' }: MobileHomeProps) {
           </TouchableOpacity>
           
           {/* AI Insight Card */}
-          <TouchableOpacity style={styles.aiInsightCardWrapper}>
+          <TouchableOpacity 
+            style={styles.aiInsightCardWrapper}
+            onPress={() => navigation.navigate('FoodOilAnalyzer')}
+          >
             <LinearGradient
               colors={['#d946ef', '#ec4899']}
               start={{ x: 0, y: 0 }}
@@ -794,7 +797,7 @@ export function MobileHome({ language = 'en' }: MobileHomeProps) {
           {/* Campaign Card 1 - Mann ki Baat */}
           <TouchableOpacity style={styles.campaignCard}>
             <Image
-              source={require('../../assets/carousel1.png')}
+              source={require('../../assets/carousel1.jpg')}
               style={styles.campaignImage}
               resizeMode="cover"
             />
@@ -812,7 +815,7 @@ export function MobileHome({ language = 'en' }: MobileHomeProps) {
           {/* Campaign Card 2 - Placeholder */}
           <TouchableOpacity style={styles.campaignCard}>
             <Image
-              source={require('../../assets/carousel2.png')}
+              source={require('../../assets/carousel2.jpg')}
               style={styles.campaignImage}
               resizeMode="cover"
             />
@@ -830,7 +833,7 @@ export function MobileHome({ language = 'en' }: MobileHomeProps) {
           {/* Campaign Card 3 - Placeholder */}
           <TouchableOpacity style={styles.campaignCard}>
             <Image
-              source={require('../../assets/carousel3.png')}
+              source={require('../../assets/carousel3.jpg')}
               style={styles.campaignImage}
               resizeMode="cover"
             />

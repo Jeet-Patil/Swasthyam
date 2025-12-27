@@ -20,6 +20,7 @@ import { Progress } from './Progress';
 import { calculateSwasthaIndex } from '../../utils/swasthaIndex';
 import { searchFood, calculateOilAmount, FoodItem } from '../../data/foodDatabase';
 import apiService from '../../services/api';
+import { notificationService } from '../../services/notificationService';
 import { t } from '../../i18n';
 
 interface MobileOilTrackerProps {
@@ -459,6 +460,21 @@ export function MobileOilTracker({ navigation, route }: MobileOilTrackerProps) {
             await loadEntries();
             const caloriesLogged = Math.round(oilAmount * 9 * (6.25 / 100));
             Alert.alert('Success', `Logged ${caloriesLogged} cal (${oilAmount.toFixed(1)}ml)`);
+          }
+          
+          // Check if user has exceeded their daily oil limit
+          try {
+            const statusResponse = await apiService.getUserOilStatus();
+            if (statusResponse.success && statusResponse.data) {
+              const { cumulativeEffKcal, goalKcal } = statusResponse.data;
+              await notificationService.checkAndNotifyOilExcess(
+                cumulativeEffKcal,
+                goalKcal,
+                navigation
+              );
+            }
+          } catch (checkErr) {
+            console.log('Could not check oil status:', checkErr);
           }
           
           // Reset form

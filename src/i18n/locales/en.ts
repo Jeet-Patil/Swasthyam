@@ -310,6 +310,8 @@ export default {
     aboutTitle: 'About Swasth Oil Products',
     aboutText1: 'SwasthTel verifies oil products based on trans fat content, fortification, and nutritional value.',
     aboutText2: 'All listed products meet FSSAI standards and contribute to healthier cooking practices.',
+    clearAll: 'Clear All',
+    closeComparison: 'Close Comparison',
   },
   
   barcode: {

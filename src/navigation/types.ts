@@ -233,6 +233,9 @@ export type MainStackParamList = {
   
   // Super Nani (AI Assistant)
   SuperNani: undefined;
+  
+  // AI Food Oil Analyzer
+  FoodOilAnalyzer: undefined;
 };
 
 // ============================================

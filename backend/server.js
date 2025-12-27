@@ -7,7 +7,7 @@ const connectDB = require('./config/database');
 const authRoutes = require('./routes/auth');
 const oilConsumptionRoutes = require('./routes/oilConsumption');
 const groupRoutes = require('./routes/groups');
-// const barcodeRoutes = require('./routes/barcode'); // DISABLED - OpenCV module removed
+// const barcodeRoutes = require('./routes/barcode'); // REMOVED - Using Gemini AI directly in frontend
 const { errorHandler, notFound } = require('./middleware/error');
 
 // Initialize Express
@@ -65,7 +65,7 @@ app.get('/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/oil', oilConsumptionRoutes);
 app.use('/api/groups', groupRoutes);
-// app.use('/api/barcode', barcodeRoutes); // DISABLED - OpenCV module removed
+// app.use('/api/barcode', barcodeRoutes); // REMOVED - Using Gemini AI directly in frontend
 
 // Root route
 app.get('/', (req, res) => {

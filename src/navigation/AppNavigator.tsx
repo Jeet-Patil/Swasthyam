@@ -103,8 +103,9 @@ import { PrivacySettingsScreen } from '../components/native/screens/PrivacySetti
 import { HelpSupportScreen } from '../components/native/screens/HelpSupportScreen';
 import { SettingsScreen } from '../components/native/screens/SettingsScreen';
 import { BarcodeScannerScreen } from '../components/native/screens/BarcodeScannerScreen';
+import { FoodOilAnalyzerScreen } from '../components/native/screens/FoodOilAnalyzerScreen';
 
-import { SuperNani } from '../components/native/SuperNani';
+import { SuperNaniChat } from '../components/native/SuperNaniChat';
 
 // ============================================
 // Navigator Instances
@@ -117,14 +118,11 @@ const Tab = createBottomTabNavigator<MainTabsParamList>();
 // Super Nani Wrapper Screen
 // ============================================
 function SuperNaniScreen({ navigation }: any) {
-  const [isOpen, setIsOpen] = useState(true);
-
   const handleClose = () => {
-    setIsOpen(false);
     navigation.goBack();
   };
 
-  return <SuperNani isOpen={isOpen} onClose={handleClose} language="en" />;
+  return <SuperNaniChat onClose={handleClose} />;
 }
 
 // ============================================
@@ -442,6 +440,15 @@ function MainStackNavigator({ language, onLogout }: MainStackProps) {
         options={{
           presentation: 'modal',
           animation: 'slide_from_bottom',
+        }}
+      />
+
+      {/* AI Food Oil Analyzer */}
+      <MainStack.Screen
+        name="FoodOilAnalyzer"
+        component={FoodOilAnalyzerScreen}
+        options={{
+          headerShown: false,
         }}
       />
     </MainStack.Navigator>
