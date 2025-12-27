@@ -51,8 +51,8 @@ build/
 android/
 ios/
 
-# Data folder (oil datasets, recipes)
-data/
+# Data folder (oil datasets, recipes) - only root level, not src/data
+/data/
 
 # Recipe controller and routes
 backend/controllers/recipeController.js
